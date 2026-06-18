@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tuna - Deep Sea Abyssal</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Raleway:wght@300;400;600;700&display=swap');
+
+        /* ============================================================
+           DEEP SEA ABYSSAL THEME — Tuna OBS Plugin
+           ============================================================ */
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: transparent;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Raleway', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ---- MAIN CARD ---- */
+        #card {
+            position: relative;
+            width: 1100px;
+            height: 260px;
+            border-radius: 24px;
+            padding: 24px 36px;
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            overflow: clip;
+
+            background: linear-gradient(
+                160deg,
+                rgba(1, 3, 18, 0.95) 0%,
+                rgba(3, 6, 30, 0.93) 30%,
+                rgba(5, 8, 40, 0.90) 60%,
+                rgba(1, 4, 22, 0.95) 100%
+            );
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 120, 200, 0.08);
+            box-shadow: 
+                0 0 60px rgba(0, 30, 80, 0.4),
+                0 0 120px rgba(0, 20, 60, 0.15),
+                inset 0 0 80px rgba(0, 20, 60, 0.12),
+                inset 0 1px 0 rgba(0, 150, 255, 0.04);
+
+            transition: none;
+        }
+
+        #card.hidden {
+            display: none;
+        }
+
+
+        /* ---- PRESSURE RIVETS ---- */
+        #card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 24px;
+            background: 
+                radial-gradient(circle at 30px 30px, rgba(0, 100, 200, 0.05) 2px, transparent 2px),
+                radial-gradient(circle at calc(100% - 30px) 30px, rgba(0, 100, 200, 0.05) 2px, transparent 2px),
+                radial-gradient(circle at 30px calc(100% - 30px), rgba(0, 100, 200, 0.05) 2px, transparent 2px),
+                radial-gradient(circle at calc(100% - 30px) calc(100% - 30px), rgba(0, 100, 200, 0.05) 2px, transparent 2px),
+                radial-gradient(circle at 50% 0, rgba(0, 150, 255, 0.02) 1px, transparent 1px),
+                radial-gradient(circle at 50% 100%, rgba(0, 150, 255, 0.02) 1px, transparent 1px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ---- DEEP SEA PARTICLES ---- */
+        #particles {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 24px;
+            overflow: hidden;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: var(--size, 2px);
+            height: var(--size, 2px);
+            background: rgba(0, 150, 255, var(--opacity, 0.3));
+            border-radius: 50%;
+            left: var(--x, 10%);
+            bottom: -10px;
+            animation: float-up var(--duration, 10s) linear infinite;
+            animation-delay: var(--delay, 0s);
+            box-shadow: 0 0 4px rgba(0, 150, 255, 0.2);
+        }
+
+        .particle.biolum {
+            background: rgba(80, 255, 200, 0.5);
+            box-shadow: 0 0 8px rgba(80, 255, 200, 0.4), 0 0 16px rgba(80, 255, 200, 0.15);
+            width: var(--size, 3px);
+            height: var(--size, 3px);
+            animation: float-up var(--duration, 14s) linear infinite, glow-pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes float-up {
+            0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+            10% { opacity: var(--opacity, 0.3); }
+            90% { opacity: var(--opacity, 0.3); }
+            100% { transform: translateY(-400px) translateX(var(--drift, 20px)) scale(0.3); opacity: 0; }
+        }
+
+        @keyframes glow-pulse {
+            0%, 100% { box-shadow: 0 0 4px rgba(80, 255, 200, 0.3), 0 0 10px rgba(80, 255, 200, 0.1); }
+            50% { box-shadow: 0 0 10px rgba(80, 255, 200, 0.6), 0 0 24px rgba(80, 255, 200, 0.2); }
+        }
+
+        /* ---- COVER ART (Porthole) ---- */
+        #cover-container {
+            position: relative;
+            flex-shrink: 0;
+            z-index: 3;
+        }
+
+        #cover-container::before {
+            content: '';
+            position: absolute;
+            top: -8px; left: -8px; right: -8px; bottom: -8px;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                transparent,
+                rgba(0, 180, 255, 0.12),
+                rgba(0, 255, 200, 0.08),
+                transparent 60%,
+                rgba(0, 80, 200, 0.06),
+                transparent
+            );
+            animation: rotate-glow 10s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes rotate-glow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        #cover-container::after {
+            content: '';
+            position: absolute;
+            top: -4px; left: -4px; right: -4px; bottom: -4px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 140, 220, 0.08);
+            box-shadow: 0 0 30px rgba(0, 60, 150, 0.15), inset 0 0 20px rgba(0, 40, 100, 0.1);
+            z-index: -1;
+        }
+
+        #cover_img {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            transition: opacity 0.6s ease;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 40px rgba(0, 60, 120, 0.15);
+        }
+
+        #cover_img.fade { opacity: 0; }
+
+        #cover-container .rivet-ring {
+            position: absolute;
+            top: -10px; left: -10px; right: -10px; bottom: -10px;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 140, 220, 0.06);
+            pointer-events: none;
+        }
+
+        /* ---- INFO SECTION ---- */
+        #info {
+            flex: 1;
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+            padding: 4px 0;
+        }
+
+        #label-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        #label {
+            font-family: 'Cinzel', serif;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: rgba(80, 210, 255, 0.85);
+            text-shadow: 0 0 10px rgba(0, 150, 255, 0.3), 0 0 30px rgba(0, 80, 200, 0.15);
+        }
+
+        #sonar-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(80, 255, 200, 0.7);
+            box-shadow: 0 0 8px rgba(80, 255, 200, 0.5);
+            animation: sonar-ping 2.5s ease-out infinite;
+        }
+
+        @keyframes sonar-ping {
+            0% { box-shadow: 0 0 0 0 rgba(80, 255, 200, 0.5); }
+            70% { box-shadow: 0 0 0 8px rgba(80, 255, 200, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(80, 255, 200, 0); }
+        }
+
+        #duration-display {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            color: rgba(80, 180, 220, 0.4);
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        #title-wrapper {
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            margin-bottom: 6px;
+            position: relative;
+        }
+
+        #title {
+            color: rgba(230, 245, 255, 0.95);
+            font-family: 'Cinzel', serif;
+            font-size: 36px;
+            font-weight: 700;
+            display: inline-block;
+            white-space: nowrap;
+            letter-spacing: 1px;
+            text-shadow: 0 0 15px rgba(0, 120, 220, 0.08);
+        }
+
+        .scrolling {
+            animation: scroll-text var(--duration, 12s) linear infinite alternate;
+        }
+
+        @keyframes scroll-text {
+            0%, 10% { transform: translateX(0); }
+            90%, 100% { transform: translateX(var(--scroll-dist, -30%)); }
+        }
+
+        #artist {
+            color: rgba(140, 200, 230, 0.7);
+            font-size: 16px;
+            font-weight: 300;
+            letter-spacing: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ---- JELLYFISH ---- */
+        #jellyfish {
+            position: absolute;
+            right: 20px;
+            bottom: 16px;
+            width: 32px;
+            height: 42px;
+            z-index: 1;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .jelly-body {
+            width: 20px; height: 24px; margin: 0 auto;
+            border-radius: 50% 50% 45% 45%;
+            background: radial-gradient(ellipse at 40% 35%, rgba(60, 180, 255, 0.2), rgba(30, 120, 220, 0.05));
+            border: 1px solid rgba(60, 200, 255, 0.08);
+            box-shadow: 0 0 12px rgba(60, 180, 255, 0.05);
+            animation: jelly-pulse 4s ease-in-out infinite;
+        }
+
+        .jelly-tentacle {
+            width: 1px; height: 14px; margin: 0 auto; margin-top: 1px;
+            background: linear-gradient(to bottom, rgba(60, 200, 255, 0.12), rgba(60, 255, 200, 0.03));
+            animation: tentacle-wave 5s ease-in-out infinite;
+            transform-origin: top center;
+        }
+
+        .jelly-tentacle:nth-child(2) { animation-delay: 0.7s; height: 18px; }
+        .jelly-tentacle:nth-child(3) { animation-delay: 1.4s; height: 12px; }
+
+        @keyframes jelly-pulse { 0%, 100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(1.05) translateY(-1px); } }
+        @keyframes tentacle-wave { 0%, 100% { transform: rotate(0deg) translateX(0); } 25% { transform: rotate(4deg) translateX(2px); } 75% { transform: rotate(-4deg) translateX(-2px); } }
+
+        /* ---- DEPTH METER ---- */
+        #depth-meter {
+            position: absolute;
+            left: 6px; top: 50%; transform: translateY(-50%);
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            z-index: 1; pointer-events: none; opacity: 0.2;
+        }
+
+        #depth-meter .depth-label {
+            font-family: 'Courier New', monospace;
+            font-size: 8px; color: rgba(0, 150, 255, 0.4);
+            writing-mode: vertical-rl; letter-spacing: 2px;
+        }
+
+        #depth-meter .depth-line {
+            width: 1px; height: 36px;
+            background: linear-gradient(to bottom, rgba(0, 150, 255, 0.25), rgba(0, 50, 120, 0.05));
+        }
+
+        /* ---- PRESSURE CRACKS + VIGNETTE ---- */
+        #card .overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 24px;
+            pointer-events: none;
+            z-index: 0;
+            background: 
+                linear-gradient(75deg, transparent 40%, rgba(0, 100, 200, 0.015) 40.5%, transparent 41%),
+                linear-gradient(160deg, transparent 55%, rgba(0, 100, 200, 0.01) 55.3%, transparent 56%),
+                linear-gradient(220deg, transparent 70%, rgba(0, 80, 200, 0.008) 70.2%, transparent 71%),
+                radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.25) 100%);
+        }
+
+        /* ---- SONAR PING RINGS (circular from cover art) ---- */
+        #sonar-rings {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 24px;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .sonar-ring {
+            position: absolute;
+            top: 50%;
+            left: 136px; /* center of the cover art: 36px padding + 200px/2 */
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 2.5px solid rgba(80, 220, 255, 0.4);
+            box-shadow: 0 0 30px rgba(80, 220, 255, 0.2), 0 0 60px rgba(80, 220, 255, 0.08), inset 0 0 30px rgba(80, 220, 255, 0.05);
+            width: 200px;
+            height: 200px;
+            opacity: 0;
+            animation: sonar-ping-ring 4s ease-out infinite;
+        }
+
+        .sonar-ring:nth-child(2) {
+            animation-delay: 1.3s;
+            border-color: rgba(100, 255, 200, 0.35);
+            box-shadow: 0 0 30px rgba(100, 255, 200, 0.18), 0 0 60px rgba(100, 255, 200, 0.06), inset 0 0 30px rgba(100, 255, 200, 0.04);
+        }
+
+        .sonar-ring:nth-child(3) {
+            animation-delay: 2.6s;
+            border-color: rgba(60, 200, 255, 0.3);
+            box-shadow: 0 0 25px rgba(60, 200, 255, 0.15), 0 0 50px rgba(60, 200, 255, 0.05), inset 0 0 25px rgba(60, 200, 255, 0.03);
+        }
+
+        @keyframes sonar-ping-ring {
+            0% {
+                width: 200px;
+                height: 200px;
+                opacity: 1;
+                border-width: 3px;
+            }
+            30% {
+                opacity: 0.6;
+                border-width: 2px;
+            }
+            100% {
+                width: 700px;
+                height: 700px;
+                opacity: 0;
+                border-width: 0.5px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            #card { width: 95vw; padding: 16px 18px; gap: 16px; height: auto; min-height: 170px; flex-wrap: wrap; }
+            #cover_img { width: 110px; height: 110px; }
+            #title { font-size: 22px; }
+            #artist { font-size: 13px; }
+            #jellyfish, #depth-meter { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====== MAIN CARD ====== -->
+    <div id="card" class="hidden">
+
+        <!-- Pressure cracks + vignette overlay -->
+        <div class="overlay"></div>
+
+        <!-- Sonar ping rings (expanding from cover art) -->
+        <div id="sonar-rings">
+            <div class="sonar-ring"></div>
+            <div class="sonar-ring"></div>
+            <div class="sonar-ring"></div>
+        </div>
+        <!-- Particles -->
+        <div id="particles"></div>
+
+        <!-- Depth meter -->
+        <div id="depth-meter">
+            <div class="depth-label">HADAL</div>
+            <div class="depth-line"></div>
+            <div class="depth-label">ABYSS</div>
+        </div>
+
+        <!-- Jellyfish -->
+        <div id="jellyfish">
+            <div class="jelly-body"></div>
+            <div class="jelly-tentacle"></div>
+            <div class="jelly-tentacle"></div>
+            <div class="jelly-tentacle"></div>
+        </div>
+
+        <!-- Cover -->
+        <div id="cover-container">
+            <div class="rivet-ring"></div>
+            <img id="cover_img" src="" alt="Album Art">
+        </div>
+
+        <!-- Info -->
+        <div id="info">
+            <div id="label-wrapper">
+                <div id="label">Now Playing</div>
+                <div id="sonar-dot"></div>
+            </div>
+            <div id="duration-display">—:—</div>
+            <div id="title-wrapper">
+                <div id="title">Awaiting signal...</div>
+            </div>
+            <div id="artist">—</div>
+        </div>
+
+    </div>
+
+    <script>
+        const TUNA_URL = 'http://localhost:1608/';
+        const PLACEHOLDER_IMG = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"%3E%3Ccircle cx="100" cy="100" r="100" fill="%23011228"/%3E%3Ccircle cx="100" cy="100" r="70" fill="none" stroke="%230060AA" stroke-width="0.5" opacity="0.25"/%3E%3Ccircle cx="70" cy="80" r="3" fill="%230088CC" opacity="0.4"/%3E%3Ccircle cx="130" cy="90" r="2.5" fill="%2300AACC" opacity="0.3"/%3E%3Ccircle cx="90" cy="130" r="2" fill="%2300FFAA" opacity="0.2"/%3E%3C/svg%3E';
+
+        let lastTitle = null;
+        let isVisible = false;
+
+        const params = new URLSearchParams(window.location.search);
+        const alwaysVisible = params.has('always');
+
+        const card = document.getElementById('card');
+        const titleEl = document.getElementById('title');
+        const artistEl = document.getElementById('artist');
+        const coverImg = document.getElementById('cover_img');
+        const labelEl = document.getElementById('label');
+        const durationEl = document.getElementById('duration-display');
+
+        // --- Create particles ---
+        (function() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle' + (Math.random() > 0.75 ? ' biolum' : '');
+                p.style.setProperty('--x', Math.random() * 100 + '%');
+                p.style.setProperty('--size', (Math.random() * 2.5 + 1.5) + 'px');
+                p.style.setProperty('--opacity', (Math.random() * 0.25 + 0.1));
+                p.style.setProperty('--duration', (Math.random() * 12 + 8) + 's');
+                p.style.setProperty('--delay', (Math.random() * 15) + 's');
+                p.style.setProperty('--drift', (Math.random() * 50 - 25) + 'px');
+                container.appendChild(p);
+            }
+        })();
+
+        function formatDuration(ms) {
+            if (!ms && ms !== 0) return '—:—';
+            const totalSec = Math.floor(ms / 1000);
+            return Math.floor(totalSec / 60) + ':' + (totalSec % 60).toString().padStart(2, '0');
+        }
+
+        function showCard() { card.classList.remove('hidden'); isVisible = true; }
+        function hideCard() { card.classList.add('hidden'); isVisible = false; }
+
+        function handleScroll() {
+            titleEl.classList.remove('scrolling');
+            titleEl.style.transform = 'translateX(0)';
+            const wrapper = titleEl.parentElement;
+            const w = wrapper.offsetWidth;
+            const t = titleEl.scrollWidth;
+            if (t > w + 5) {
+                const dist = t - w + 20;
+                titleEl.style.setProperty('--scroll-dist', '-' + dist + 'px');
+                titleEl.style.setProperty('--duration', Math.max(8, dist / 40) + 's');
+                titleEl.classList.add('scrolling');
+            }
+        }
+
+        async function updateData() {
+            try {
+                const resp = await fetch(TUNA_URL);
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const data = await resp.json();
+
+                if (!data.title || data.title.trim() === '') {
+                    labelEl.textContent = 'Idle';
+                    if (!alwaysVisible) hideCard();
+                    return;
+                }
+
+                const isNewSong = lastTitle !== data.title;
+
+                if (isNewSong) {
+                    lastTitle = data.title;
+
+                    titleEl.textContent = data.title;
+                    handleScroll();
+
+                    const artistTxt = data.artists && data.artists.length > 0
+                        ? data.artists.join(', ') : (data.artist || 'Unknown');
+                    const albumTxt = data.album || '';
+                    artistEl.textContent = albumTxt ? artistTxt + '  •  ' + albumTxt : artistTxt;
+
+                    let src = PLACEHOLDER_IMG;
+                    if (data.cover_url && data.cover_url.startsWith('http')) src = data.cover_url;
+                    coverImg.src = src;
+
+                    labelEl.textContent = 'Now Playing';
+                }
+
+                durationEl.textContent = formatDuration(data.duration);
+                if (!alwaysVisible && !isVisible) showCard();
+                else if (alwaysVisible) showCard();
+
+            } catch (e) {
+                labelEl.textContent = 'No Signal';
+                if (!alwaysVisible) hideCard();
+                lastTitle = null;
+            }
+        }
+
+        setTimeout(() => {
+            updateData();
+            setInterval(updateData, 300);
+            if (alwaysVisible) showCard();
+        }, 1750);
+        window.addEventListener('hashchange', () => {
+            showCard();
+            setTimeout(() => { if (!alwaysVisible) hideCard(); }, 15000);
+        });
+    </script>
+</body>
+</html>
